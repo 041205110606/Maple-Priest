@@ -18,6 +18,7 @@ def test_no_admin_only_content():
     embed = build_usage_embed(1578286530013691945)
     text = embed.description + "".join(f.name + f.value for f in embed.fields)
     assert "관리자 명령어" not in text and "/프로필" not in text
+    assert "프로필 사진" not in text  # 봇 프로필 사진 안내도 넣지 않는다
 
 
 def test_lobby_channel_is_linked():
