@@ -53,6 +53,14 @@ data/                        # 실행 중 생기는 데이터 (Git에 올리지 
 
 Python 3.10 이상이 필요합니다.
 
+**Windows:** `run.bat`을 더블클릭합니다.
+1. 처음 실행하면 `.env` 파일이 만들어지고 메모장이 열립니다. `DISCORD_TOKEN=` 뒤에 봇 토큰을 넣고 저장하세요.
+2. `run.bat`을 다시 실행하면 필요한 패키지를 설치하고 봇이 켜집니다. 창을 닫으면 봇이 꺼집니다.
+
+**macOS / Linux:** `./run.sh`를 실행합니다 (처음 실행 시 만들어진 `.env`에 토큰을 넣고 다시 실행).
+
+직접 실행하려면:
+
 ```bash
 python -m venv .venv
 source .venv/bin/activate
