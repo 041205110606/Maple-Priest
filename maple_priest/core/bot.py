@@ -70,3 +70,8 @@ class MaplePriestBot(commands.Bot):
 
     async def on_ready(self) -> None:
         log.info("로그인: %s (ID: %s)", self.user, self.user.id if self.user else "?")
+        c = self.config
+        log.info(
+            "채널 설정 - 로비: %s, 사용방법: %s, 관리자: %s",
+            c.lobby_channel_id or "없음", c.usage_channel_id or "없음", c.admin_channel_id or "없음",
+        )

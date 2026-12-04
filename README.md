@@ -186,6 +186,8 @@ python -m maple_priest
 
 ### 환경 변수 (`.env`)
 
+`DISCORD_TOKEN` 말고는 `.env` 에 줄이 없으면 아래 기본값을 씁니다. `이름=` 처럼 값을 비워 두면 그 기능을 끕니다.
+
 | 이름 | 필수 | 설명 |
 | --- | --- | --- |
 | `DISCORD_TOKEN` | O | Discord 개발자 포털에서 발급한 봇 토큰 |
