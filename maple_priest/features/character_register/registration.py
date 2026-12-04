@@ -7,10 +7,11 @@ from collections import defaultdict
 
 import discord
 
+from ...media import CharacterImage
 from ...nexon import CharacterBasic
 from ...storage import Character
 from .channels import create_character_space
-from .ui.embeds import build_character_embed
+from .ui.embeds import build_character_embed, image_kwargs
 
 log = logging.getLogger(__name__)
 
@@ -33,7 +34,13 @@ def duplicate_message(guild: discord.Guild, user_id: int, existing: Character) -
 
 
 async def register_character(
-    bot, guild: discord.Guild, member: discord.Member, ocid: str, api_key: str, basic: CharacterBasic
+    bot,
+    guild: discord.Guild,
+    member: discord.Member,
+    ocid: str,
+    api_key: str,
+    basic: CharacterBasic,
+    image: CharacterImage | None = None,
 ) -> discord.TextChannel:
     """등록을 마치고 캐릭터 정보 채널을 돌려준다. 실패하면 RegistrationError."""
     name = basic.character_name  # Nexon에 등록된 정확한 캐릭터명
@@ -68,7 +75,7 @@ async def register_character(
 
     log.info("캐릭터 등록: %s / %s (ocid=%s)", member, name, ocid)
 
-    welcome = build_character_embed(basic)
+    welcome = build_character_embed(basic, image)
     welcome.description = f"{member.mention} 님의 **{name}** 캐릭터 채널입니다.\n이 카테고리는 본인과 관리자만 볼 수 있습니다."
-    await info_channel.send(embed=welcome)
+    await info_channel.send(embed=welcome, **image_kwargs(image))
     return info_channel

@@ -7,10 +7,11 @@ import logging
 
 import discord
 
+from ....media import fetch_character_image
 from ....nexon import NexonAPIError
 from ..registration import duplicate_message
 from .confirm import ConfirmView
-from .embeds import build_character_embed
+from .embeds import build_character_embed, image_kwargs
 
 log = logging.getLogger(__name__)
 
@@ -56,13 +57,15 @@ class RegisterModal(discord.ui.Modal, title="캐릭터 등록"):
         if not basic.character_name:
             basic.character_name = character_name  # 응답에 이름이 비어 있으면 입력한 이름을 쓴다
 
-        view = ConfirmView(ocid=ocid, api_key=api_key, basic=basic)
+        image = await fetch_character_image(bot.http_session, basic.character_image)  # 크게 확대한 이미지
+        view = ConfirmView(ocid=ocid, api_key=api_key, basic=basic, image=image)
         view.message = await interaction.followup.send(
             content="이 캐릭터가 맞나요?",
-            embed=build_character_embed(basic),
+            embed=build_character_embed(basic, image),
             view=view,
             ephemeral=True,
             wait=True,
+            **image_kwargs(image),
         )
 
     async def on_error(self, interaction: discord.Interaction, error: Exception) -> None:
