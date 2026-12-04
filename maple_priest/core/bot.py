@@ -7,8 +7,9 @@ from .config import Config
 
 log = logging.getLogger(__name__)
 
+# 기능은 maple_priest/features/ 아래에 기능별 폴더로 둔다.
 EXTENSIONS = (
-    "maple_priest.cogs.profile",
+    "maple_priest.features.profile",
 )
 
 

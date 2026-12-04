@@ -1,7 +1,7 @@
 import logging
 
-from .bot import MaplePriestBot
-from .config import load_config
+from .core.bot import MaplePriestBot
+from .core.config import load_config
 
 
 def main() -> None:

@@ -26,6 +26,28 @@
 
 봇 프로필 사진은 모든 서버에 공통으로 적용되므로 봇 소유자만 바꿀 수 있습니다. Discord는 프로필 사진 변경 횟수를 짧은 시간 안에 제한하므로, 연속으로 바꾸면 잠시 기다려야 할 수 있습니다.
 
+## 폴더 구조
+
+```
+maple_priest/                # 봇 소스 코드
+├── __main__.py              # 실행 진입점 (python -m maple_priest)
+├── core/                    # 봇 공통 기반
+│   ├── bot.py               #   봇 본체, 불러올 기능 목록
+│   ├── config.py            #   환경 변수 읽기
+│   └── checks.py            #   명령어 권한 검사
+└── features/                # 기능 (기능 하나당 폴더 하나)
+    └── profile/             #   프로필 사진 기능
+        ├── commands.py      #     슬래시 명령어
+        ├── scheduler.py     #     시간대별 자동 변경 작업
+        ├── schedule.py      #     시간대별 사진 일정
+        └── state.py         #     마지막 적용 사진 기록
+assets/                      # 정적 리소스
+└── avatars/                 #   프로필 사진 이미지
+data/                        # 실행 중 생기는 데이터 (Git에 올리지 않음)
+```
+
+새 기능은 `maple_priest/features/<기능명>/`에 만들고 `core/bot.py`의 `EXTENSIONS`에 추가합니다.
+
 ## 실행 방법
 
 Python 3.10 이상이 필요합니다.
