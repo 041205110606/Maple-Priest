@@ -45,7 +45,8 @@ def _embed(text: str) -> discord.Embed:
 
 def test_posts_when_missing():
     channel = _channel([_message(99, None)])  # 다른 사람 메시지만 있음
-    asyncio.run(ensure_single_message(channel, _bot(), _embed("a")))
+    result = asyncio.run(ensure_single_message(channel, _bot(), _embed("a")))
+    assert result.posted
     channel.send.assert_awaited_once()
 
 
@@ -53,7 +54,8 @@ def test_keeps_message_when_unchanged():
     existing = _message(BOT_ID, _embed("a"))
     channel = _channel([existing])
     result = asyncio.run(ensure_single_message(channel, _bot(), _embed("a")))
-    assert result is existing
+    assert result.message is existing and not result.changed
+    assert result.describe("안내") == []
     existing.edit.assert_not_awaited()
     channel.send.assert_not_awaited()
 
@@ -61,7 +63,8 @@ def test_keeps_message_when_unchanged():
 def test_edits_only_embed_when_changed():
     existing = _message(BOT_ID, _embed("old"))
     channel = _channel([existing])
-    asyncio.run(ensure_single_message(channel, _bot(), _embed("new")))
+    result = asyncio.run(ensure_single_message(channel, _bot(), _embed("new")))
+    assert result.edited and result.describe("안내") == ["안내 임베드를 최신 내용으로 수정"]
     existing.edit.assert_awaited_once()
     assert existing.edit.call_args.kwargs["embed"].description == "new"
     channel.send.assert_not_awaited()
@@ -71,7 +74,7 @@ def test_keeps_first_message_and_deletes_duplicates():
     first, second = _message(BOT_ID, _embed("a")), _message(BOT_ID, _embed("a"))
     channel = _channel([second, first])  # 최신순
     result = asyncio.run(ensure_single_message(channel, _bot(), _embed("a")))
-    assert result is first
+    assert result.message is first and result.deleted == 1
     second.delete.assert_awaited_once()
     first.delete.assert_not_awaited()
 

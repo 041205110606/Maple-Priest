@@ -10,6 +10,7 @@ class Config:
     guild_id: int | None
     lobby_channel_id: int | None
     usage_channel_id: int | None = None
+    admin_channel_id: int | None = None
 
 
 def _optional_int(name: str) -> int | None:
@@ -29,4 +30,5 @@ def load_config() -> Config:
         guild_id=_optional_int("GUILD_ID"),
         lobby_channel_id=_optional_int("LOBBY_CHANNEL_ID"),
         usage_channel_id=_optional_int("USAGE_CHANNEL_ID"),
+        admin_channel_id=_optional_int("ADMIN_CHANNEL_ID"),
     )

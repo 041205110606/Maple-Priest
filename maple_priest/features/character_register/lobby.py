@@ -5,24 +5,19 @@
 
 import discord
 
-from ...core.single_message import ensure_single_message, find_bot_messages
+from ...core.single_message import EnsureResult, ensure_single_message, find_bot_messages, has_button
 from .ui.guide import REGISTER_BUTTON_ID, RegisterView, build_guide_embed
 
+LABEL = "캐릭터 등록 안내"
 
-def _is_guide_message(message: discord.Message) -> bool:
-    """"캐릭터 등록" 버튼이 달린 메시지."""
-    return any(
-        getattr(child, "custom_id", None) == REGISTER_BUTTON_ID
-        for row in message.components
-        for child in getattr(row, "children", [])
-    )
+_is_guide_message = has_button(REGISTER_BUTTON_ID)  # "캐릭터 등록" 버튼이 달린 메시지
 
 
 async def find_guide_messages(channel: discord.TextChannel, bot_user: discord.abc.User) -> list[discord.Message]:
     return await find_bot_messages(channel, bot_user, _is_guide_message)
 
 
-async def ensure_guide_message(channel: discord.TextChannel, bot_user: discord.abc.User) -> discord.Message:
+async def ensure_guide_message(channel: discord.TextChannel, bot_user: discord.abc.User) -> EnsureResult:
     return await ensure_single_message(
-        channel, bot_user, build_guide_embed(), view=RegisterView(), match=_is_guide_message, label="캐릭터 등록 안내"
+        channel, bot_user, build_guide_embed(), view=RegisterView(), match=_is_guide_message, label=LABEL
     )

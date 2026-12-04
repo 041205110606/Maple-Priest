@@ -7,6 +7,8 @@ from discord.ext import commands
 from .. import storage
 from ..nexon import NexonClient
 from .config import Config
+from .maintenance import Maintenance
+from .maintenance_loop import MaintenanceLoop
 from .tree import AdminOnlyTree
 
 log = logging.getLogger(__name__)
@@ -16,6 +18,7 @@ EXTENSIONS = (
     "maple_priest.features.profile",
     "maple_priest.features.character_register",
     "maple_priest.features.usage_guide",
+    "maple_priest.features.admin_panel",
 )
 
 
@@ -24,6 +27,7 @@ class MaplePriestBot(commands.Bot):
     http_session: aiohttp.ClientSession
     nexon: NexonClient
     characters: storage.CharacterRepository
+    maintenance: Maintenance
 
     def __init__(self, config: Config) -> None:
         super().__init__(
@@ -34,6 +38,8 @@ class MaplePriestBot(commands.Bot):
         self.config = config
         self.db = storage.connect()
         self.characters = storage.CharacterRepository(self.db)
+        # 자동 업데이트 작업 묶음. 기능들이 setup 에서 작업을 등록한다.
+        self.maintenance = Maintenance(self)
 
     async def setup_hook(self) -> None:
         self.http_session = aiohttp.ClientSession(trust_env=True)
@@ -41,6 +47,8 @@ class MaplePriestBot(commands.Bot):
 
         for ext in EXTENSIONS:
             await self.load_extension(ext)
+        # 봇이 켜질 때 + 1시간마다 등록된 자동 업데이트 작업 실행
+        await self.add_cog(MaintenanceLoop(self))
 
         if self.config.guild_id:
             # 전용 서버에만 명령어를 등록하고, 전역 명령어는 비워서 같은 명령어가 두 번 보이지 않게 한다.
