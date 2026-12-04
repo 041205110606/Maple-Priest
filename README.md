@@ -34,6 +34,10 @@
 
 등록 정보(캐릭터명, ocid, API Key, 카테고리/채널 ID)는 `data/maple_priest.db`(SQLite)에 저장됩니다. **API Key가 암호화되지 않은 채 저장되므로**, `data/` 폴더는 다른 사람과 공유하지 마세요.
 
+### 사용 방법 안내
+
+**사용방법** 채널(`USAGE_CHANNEL_ID`)에 봇 사용 방법 안내 메시지를 **하나만 계속 유지**합니다. 기능이 추가되거나 바뀌면 `maple_priest/features/usage_guide/content.py` 를 고치고, 봇이 켜질 때 다시 올리지 않고 임베드만 수정합니다.
+
 ### 명령어
 
 | 명령어 | 설명 | 권한 |
@@ -52,6 +56,7 @@ maple_priest/                # 봇 소스 코드
 │   ├── bot.py               #   봇 본체, 불러올 기능 목록
 │   ├── config.py            #   환경 변수 읽기
 │   ├── checks.py            #   명령어 권한 검사 (관리자 여부)
+│   ├── single_message.py    #   채널에 봇 메시지 하나만 유지 (로비, 사용 방법)
 │   ├── paths.py             #   공통 경로 (assets/, data/)
 │   ├── style.py             #   임베드 색 (주황버섯 갓 색)
 │   └── tree.py              #   모든 명령어에 관리자 검사 적용
@@ -72,19 +77,22 @@ maple_priest/                # 봇 소스 코드
     │   ├── scheduler.py     #     시간대별 자동 변경 작업
     │   ├── schedule.py      #     시간대별 사진 일정
     │   └── state.py         #     마지막 적용 사진 기록
-    └── character_register/  #   캐릭터 등록 기능
-        ├── listeners.py     #     봇 시작 시 로비 안내 메시지 확인
-        ├── lobby.py         #     로비 안내 메시지 유지 (임베드만 수정)
-        ├── registration.py  #     등록 처리 (중복 확인, 공간 생성, 저장)
-        ├── naming.py        #     카테고리/채널 이름 규칙
-        ├── channels.py      #     전용 카테고리/채널 생성
-        ├── sync.py          #     기존 카테고리/채널에 이름 규칙 소급 적용
-        ├── sync_task.py     #     봇 시작 시 + 1시간마다 sync 실행
-        └── ui/              #     화면
-            ├── guide.py     #       로비 안내 임베드, 등록 버튼
-            ├── form.py      #       캐릭터명/API Key 입력 창
-            ├── confirm.py   #       "이 캐릭터가 맞나요?" 확인 메시지
-            └── embeds.py    #       캐릭터 정보 임베드
+    ├── character_register/  #   캐릭터 등록 기능
+    │   ├── listeners.py     #     봇 시작 시 로비 안내 메시지 확인
+    │   ├── lobby.py         #     로비 안내 메시지 유지 (임베드만 수정)
+    │   ├── registration.py  #     등록 처리 (중복 확인, 공간 생성, 저장)
+    │   ├── naming.py        #     카테고리/채널 이름 규칙
+    │   ├── channels.py      #     전용 카테고리/채널 생성
+    │   ├── sync.py          #     기존 카테고리/채널에 이름 규칙 소급 적용
+    │   ├── sync_task.py     #     봇 시작 시 + 1시간마다 sync 실행
+    │   └── ui/              #     화면
+    │       ├── guide.py     #       로비 안내 임베드, 등록 버튼
+    │       ├── form.py      #       캐릭터명/API Key 입력 창
+    │       ├── confirm.py   #       "이 캐릭터가 맞나요?" 확인 메시지
+    │       └── embeds.py    #       캐릭터 정보 임베드
+    └── usage_guide/         #   사용 방법 안내
+        ├── content.py       #     안내 내용 (기능이 바뀌면 여기를 고침)
+        └── listeners.py     #     봇 시작 시 안내 메시지 확인
 assets/                      # 정적 리소스
 └── avatars/                 #   프로필 사진 이미지
 docs/nexon-openapi/maplestory/  # 넥슨 API 문서 (자동 생성) + specs/ 원본 YAML
@@ -140,6 +148,7 @@ python -m maple_priest
 | --- | --- | --- |
 | `DISCORD_TOKEN` | O | Discord 개발자 포털에서 발급한 봇 토큰 |
 | `GUILD_ID` | X | 봇 전용 서버 ID (기본값: 메이플 키우기 `1578286451563565066`). 설정하면 슬래시 명령어를 그 서버에만 등록하고 전역 명령어는 지웁니다 |
+| `USAGE_CHANNEL_ID` | X | 사용 방법 안내 메시지를 둘 채널 ID (기본값: 사용방법 `1578305194884861962`). 비우면 안내를 올리지 않습니다 |
 | `LOBBY_CHANNEL_ID` | X | 캐릭터 등록 안내 메시지를 둘 채널 ID (기본값: 로비 `1578286530013691945`). 비우면 안내 메시지를 올리지 않습니다 |
 
 ## 예정 사항

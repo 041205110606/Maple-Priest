@@ -9,6 +9,7 @@ class Config:
     discord_token: str
     guild_id: int | None
     lobby_channel_id: int | None
+    usage_channel_id: int | None = None
 
 
 def _optional_int(name: str) -> int | None:
@@ -27,4 +28,5 @@ def load_config() -> Config:
         discord_token=token,
         guild_id=_optional_int("GUILD_ID"),
         lobby_channel_id=_optional_int("LOBBY_CHANNEL_ID"),
+        usage_channel_id=_optional_int("USAGE_CHANNEL_ID"),
     )

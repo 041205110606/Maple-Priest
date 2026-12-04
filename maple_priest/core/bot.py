@@ -15,6 +15,7 @@ log = logging.getLogger(__name__)
 EXTENSIONS = (
     "maple_priest.features.profile",
     "maple_priest.features.character_register",
+    "maple_priest.features.usage_guide",
 )
 
 
