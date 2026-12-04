@@ -8,6 +8,12 @@ from dotenv import load_dotenv
 class Config:
     discord_token: str
     guild_id: int | None
+    lobby_channel_id: int | None
+
+
+def _optional_int(name: str) -> int | None:
+    value = os.getenv(name, "").strip()
+    return int(value) if value else None
 
 
 def load_config() -> Config:
@@ -17,8 +23,8 @@ def load_config() -> Config:
     if not token:
         raise RuntimeError("DISCORD_TOKEN 환경 변수가 설정되지 않았습니다. .env 파일을 확인하세요.")
 
-    guild_id = os.getenv("GUILD_ID", "").strip()
     return Config(
         discord_token=token,
-        guild_id=int(guild_id) if guild_id else None,
+        guild_id=_optional_int("GUILD_ID"),
+        lobby_channel_id=_optional_int("LOBBY_CHANNEL_ID"),
     )

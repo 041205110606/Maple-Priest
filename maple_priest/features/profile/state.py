@@ -6,11 +6,11 @@
 import json
 import logging
 
-from .schedule import ROOT_DIR
+from ...core.paths import DATA_DIR
 
 log = logging.getLogger(__name__)
 
-STATE_FILE = ROOT_DIR / "data" / "avatar_state.json"
+STATE_FILE = DATA_DIR / "avatar_state.json"
 
 
 def load_applied() -> int | None:

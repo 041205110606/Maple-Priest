@@ -9,13 +9,13 @@
 """
 
 from datetime import datetime, time
-from pathlib import Path
 from zoneinfo import ZoneInfo
+
+from ...core.paths import ASSETS_DIR
 
 KST = ZoneInfo("Asia/Seoul")
 
-ROOT_DIR = Path(__file__).resolve().parents[3]  # 저장소 최상위 폴더
-AVATAR_DIR = ROOT_DIR / "assets" / "avatars"
+AVATAR_DIR = ASSETS_DIR / "avatars"
 
 AVATAR_FILES = {
     1: "1_green.png",
