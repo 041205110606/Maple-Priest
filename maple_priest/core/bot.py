@@ -4,6 +4,7 @@ import discord
 from discord.ext import commands
 
 from .config import Config
+from .tree import AdminOnlyTree
 
 log = logging.getLogger(__name__)
 
@@ -15,7 +16,11 @@ EXTENSIONS = (
 
 class MaplePriestBot(commands.Bot):
     def __init__(self, config: Config) -> None:
-        super().__init__(command_prefix=commands.when_mentioned, intents=discord.Intents.default())
+        super().__init__(
+            command_prefix=commands.when_mentioned,
+            intents=discord.Intents.default(),
+            tree_cls=AdminOnlyTree,
+        )
         self.config = config
 
     async def setup_hook(self) -> None:
