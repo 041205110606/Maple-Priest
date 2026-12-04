@@ -13,6 +13,13 @@ def test_embed_fits_discord_limits():
     assert len(embed) <= 6000
 
 
+def test_no_admin_only_content():
+    # 모든 사용자가 보는 안내라 관리자 전용 명령어는 넣지 않는다
+    embed = build_usage_embed(1578286530013691945)
+    text = embed.description + "".join(f.name + f.value for f in embed.fields)
+    assert "관리자 명령어" not in text and "/프로필" not in text
+
+
 def test_lobby_channel_is_linked():
     embed = build_usage_embed(1578286530013691945)
     assert any("<#1578286530013691945>" in f.value for f in embed.fields)
