@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS characters (
     created_at       TEXT    NOT NULL DEFAULT (datetime('now')),
     UNIQUE (guild_id, user_id, ocid)
 );
+-- 캐릭터 하나는 서버 안에서 한 사람만 등록할 수 있다.
+CREATE UNIQUE INDEX IF NOT EXISTS characters_guild_ocid ON characters (guild_id, ocid);
 """
 
 

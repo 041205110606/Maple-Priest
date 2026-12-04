@@ -5,13 +5,15 @@ API Key는 봇 설정이 아니라 사용자마다 입력받은 Key를 호출할
 
 import aiohttp
 
+from .models import CharacterBasic
+
 BASE_URL = "https://open.api.nexon.com"
 
 # Nexon Open API 오류 코드 → 사용자에게 보여줄 안내
 ERROR_MESSAGES = {
     "OPENAPI00002": "이 API Key로는 접근할 수 없습니다. Key의 권한을 확인하세요.",
-    "OPENAPI00003": "캐릭터를 찾을 수 없습니다. 캐릭터명을 확인하세요.",
-    "OPENAPI00004": "캐릭터를 찾을 수 없습니다. 캐릭터명을 확인하세요.",
+    "OPENAPI00003": "존재하지 않는 캐릭터입니다. 캐릭터명을 확인하세요.",
+    "OPENAPI00004": "존재하지 않는 캐릭터입니다. 캐릭터명을 확인하세요.",
     "OPENAPI00005": "API Key가 올바르지 않습니다. Nexon Open API에서 발급받은 Key를 확인하세요.",
     "OPENAPI00007": "API 호출이 너무 많습니다. 잠시 후 다시 시도하세요.",
     "OPENAPI00009": "데이터가 아직 준비되지 않았습니다. 잠시 후 다시 시도하세요.",
@@ -57,4 +59,12 @@ class NexonClient:
     async def get_ocid(self, api_key: str, character_name: str) -> str:
         """캐릭터명으로 캐릭터 식별자(ocid)를 조회한다. Key와 캐릭터명 확인도 겸한다."""
         data = await self._get("/maplestory/v1/id", api_key, {"character_name": character_name})
-        return data["ocid"]
+        ocid = data.get("ocid")
+        if not ocid:
+            raise NexonAPIError(400, "OPENAPI00004", "ocid 없음")  # 존재하지 않는 캐릭터
+        return ocid
+
+    async def get_character_basic(self, api_key: str, ocid: str) -> CharacterBasic:
+        """캐릭터 기본 정보 (이름, 월드, 직업, 레벨, 이미지, 길드)."""
+        data = await self._get("/maplestory/v1/character/basic", api_key, {"ocid": ocid})
+        return CharacterBasic.from_api(data)

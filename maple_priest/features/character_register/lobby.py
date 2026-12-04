@@ -7,7 +7,7 @@ import logging
 
 import discord
 
-from .views import REGISTER_BUTTON_ID, RegisterView, build_guide_embed
+from .ui.guide import REGISTER_BUTTON_ID, RegisterView, build_guide_embed
 
 log = logging.getLogger(__name__)
 

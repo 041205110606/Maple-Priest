@@ -21,10 +21,11 @@ class CharacterRepository:
     def __init__(self, conn: sqlite3.Connection) -> None:
         self.conn = conn
 
-    def find(self, guild_id: int, user_id: int, ocid: str) -> Character | None:
+    def find_by_ocid(self, guild_id: int, ocid: str) -> Character | None:
+        """서버 안에서 이 캐릭터를 등록한 기록 (누가 등록했든)."""
         row = self.conn.execute(
-            "SELECT * FROM characters WHERE guild_id = ? AND user_id = ? AND ocid = ?",
-            (guild_id, user_id, ocid),
+            "SELECT * FROM characters WHERE guild_id = ? AND ocid = ?",
+            (guild_id, ocid),
         ).fetchone()
         return Character(**row) if row else None
 
