@@ -1,70 +1,66 @@
 """Nexon Open API 클라이언트.
 
 API Key는 봇 설정이 아니라 사용자마다 입력받은 Key를 호출할 때마다 넘겨서 쓴다.
+모든 엔드포인트는 endpoints.py 의 상수로 부른다:
+
+    basic = await client.get(endpoints.CHARACTER_BASIC, api_key, ocid=ocid)
 """
+
+from typing import Any, TypeVar
 
 import aiohttp
 
-from .models import CharacterBasic
+from . import endpoints
+from .errors import CONNECTION_ERROR, PARSE_ERROR, NexonAPIError
+from .schemas import ApiModel, ParseError
+from .schemas.character import CharacterBasic
+from .spec import Endpoint
 
 BASE_URL = "https://open.api.nexon.com"
+TIMEOUT = aiohttp.ClientTimeout(total=10)
 
-# Nexon Open API 오류 코드 → 사용자에게 보여줄 안내
-ERROR_MESSAGES = {
-    "OPENAPI00002": "이 API Key로는 접근할 수 없습니다. Key의 권한을 확인하세요.",
-    "OPENAPI00003": "존재하지 않는 캐릭터입니다. 캐릭터명을 확인하세요.",
-    "OPENAPI00004": "존재하지 않는 캐릭터입니다. 캐릭터명을 확인하세요.",
-    "OPENAPI00005": "API Key가 올바르지 않습니다. Nexon Open API에서 발급받은 Key를 확인하세요.",
-    "OPENAPI00007": "API 호출이 너무 많습니다. 잠시 후 다시 시도하세요.",
-    "OPENAPI00009": "데이터가 아직 준비되지 않았습니다. 잠시 후 다시 시도하세요.",
-    "OPENAPI00010": "게임 점검 중입니다. 점검이 끝난 뒤 다시 시도하세요.",
-    "OPENAPI00011": "Nexon Open API 점검 중입니다. 점검이 끝난 뒤 다시 시도하세요.",
-}
-
-
-class NexonAPIError(Exception):
-    def __init__(self, status: int, code: str | None, message: str) -> None:
-        super().__init__(f"[{status}] {code}: {message}")
-        self.status = status
-        self.code = code
-        self.message = message
-
-    @property
-    def user_message(self) -> str:
-        if self.code in ERROR_MESSAGES:
-            return ERROR_MESSAGES[self.code]
-        return f"Nexon Open API 호출에 실패했습니다. ({self.code or self.status})"
+M = TypeVar("M", bound=ApiModel)
 
 
 class NexonClient:
     def __init__(self, session: aiohttp.ClientSession) -> None:
         self.session = session
 
-    async def _get(self, path: str, api_key: str, params: dict[str, str]) -> dict:
+    async def get(self, endpoint: Endpoint[M], api_key: str | None, /, **params: Any) -> M:
+        """엔드포인트를 호출하고 응답을 모델로 파싱한다.
+
+        인자가 틀리면 TypeError (코드 실수), API/연결/파싱 실패는 NexonAPIError.
+        """
+        query, headers = endpoint.build_request(api_key, params)
+        data = await self._request(endpoint.path, query, headers)
         try:
-            async with self.session.get(
-                BASE_URL + path,
-                params=params,
-                headers={"x-nxopen-api-key": api_key},
-                timeout=aiohttp.ClientTimeout(total=10),
-            ) as resp:
-                data = await resp.json(content_type=None)
+            return endpoint.model.from_dict(data)
+        except ParseError as e:
+            raise NexonAPIError(200, PARSE_ERROR, f"{endpoint.name} 응답 파싱 실패: {e}") from e
+
+    async def _request(self, path: str, query: dict[str, str], headers: dict[str, str]) -> Any:
+        try:
+            async with self.session.get(BASE_URL + path, params=query, headers=headers, timeout=TIMEOUT) as resp:
+                try:
+                    data = await resp.json(content_type=None)
+                except ValueError:
+                    data = None
                 if resp.status != 200:
-                    error = (data or {}).get("error", {}) if isinstance(data, dict) else {}
+                    error = data.get("error", {}) if isinstance(data, dict) else {}
                     raise NexonAPIError(resp.status, error.get("name"), error.get("message", ""))
                 return data
         except (aiohttp.ClientError, TimeoutError) as e:
-            raise NexonAPIError(0, None, f"연결 실패: {e}") from e
+            raise NexonAPIError(0, CONNECTION_ERROR, f"연결 실패: {e}") from e
+
+    # ── 자주 쓰는 호출 ─────────────────────────────────────────
 
     async def get_ocid(self, api_key: str, character_name: str) -> str:
         """캐릭터명으로 캐릭터 식별자(ocid)를 조회한다. Key와 캐릭터명 확인도 겸한다."""
-        data = await self._get("/maplestory/v1/id", api_key, {"character_name": character_name})
-        ocid = data.get("ocid")
-        if not ocid:
+        result = await self.get(endpoints.ID, api_key, character_name=character_name)
+        if not result.ocid:
             raise NexonAPIError(400, "OPENAPI00004", "ocid 없음")  # 존재하지 않는 캐릭터
-        return ocid
+        return result.ocid
 
     async def get_character_basic(self, api_key: str, ocid: str) -> CharacterBasic:
-        """캐릭터 기본 정보 (이름, 월드, 직업, 레벨, 이미지, 길드)."""
-        data = await self._get("/maplestory/v1/character/basic", api_key, {"ocid": ocid})
-        return CharacterBasic.from_api(data)
+        """캐릭터 기본 정보 (이름, 월드, 직업, 레벨, 이미지, 길드 등)."""
+        return await self.get(endpoints.CHARACTER_BASIC, api_key, ocid=ocid)

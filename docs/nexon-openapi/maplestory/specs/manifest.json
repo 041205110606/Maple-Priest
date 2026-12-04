@@ -1,0 +1,70 @@
+{
+  "docs_page": "https://openapi.nexon.com/ko/game/maplestory/",
+  "fetched_at": "2026-12-04T08:14:46+00:00",
+  "categories": [
+    {
+      "id": 14,
+      "slug": "character",
+      "title": "캐릭터 정보 조회",
+      "order": 1,
+      "source_url": "https://openapi.nexon.com/static/api/maplestory/14_ko_script20261119040046.yaml",
+      "file": "character.yaml"
+    },
+    {
+      "id": 15,
+      "slug": "union",
+      "title": "유니온 정보 조회",
+      "order": 2,
+      "source_url": "https://openapi.nexon.com/static/api/maplestory/15_ko_script20260618050040.yaml",
+      "file": "union.yaml"
+    },
+    {
+      "id": 16,
+      "slug": "guild",
+      "title": "길드 정보 조회",
+      "order": 3,
+      "source_url": "https://openapi.nexon.com/static/api/maplestory/16_ko_script20260723040144.yaml",
+      "file": "guild.yaml"
+    },
+    {
+      "id": 17,
+      "slug": "history",
+      "title": "확률 정보 조회",
+      "order": 4,
+      "source_url": "https://openapi.nexon.com/static/api/maplestory/17_ko_script20261022040249.yaml",
+      "file": "history.yaml"
+    },
+    {
+      "id": 55,
+      "slug": "battle_practice",
+      "title": "연무장 정보 조회",
+      "order": 4,
+      "source_url": "https://openapi.nexon.com/static/api/maplestory/59_ko_script20261022041825.yaml",
+      "file": "battle_practice.yaml"
+    },
+    {
+      "id": 18,
+      "slug": "ranking",
+      "title": "랭킹 정보 조회",
+      "order": 5,
+      "source_url": "https://openapi.nexon.com/static/api/maplestory/18_ko_script20261022021131.yaml",
+      "file": "ranking.yaml"
+    },
+    {
+      "id": 57,
+      "slug": "scheduler",
+      "title": "스케줄러 정보 조회",
+      "order": 5,
+      "source_url": "https://openapi.nexon.com/static/api/maplestory/62_ko_script20260821005015.yaml",
+      "file": "scheduler.yaml"
+    },
+    {
+      "id": 24,
+      "slug": "notice",
+      "title": "공지 정보 조회",
+      "order": 6,
+      "source_url": "https://openapi.nexon.com/static/api/maplestory/27_ko_script20251218035959.yaml",
+      "file": "notice.yaml"
+    }
+  ]
+}

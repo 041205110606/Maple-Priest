@@ -53,6 +53,8 @@ class RegisterModal(discord.ui.Modal, title="캐릭터 등록"):
             log.info("캐릭터 기본 정보 조회 실패 (%s / %s): %s", member, character_name, e)
             await interaction.followup.send(e.user_message, ephemeral=True)
             return
+        if not basic.character_name:
+            basic.character_name = character_name  # 응답에 이름이 비어 있으면 입력한 이름을 쓴다
 
         view = ConfirmView(ocid=ocid, api_key=api_key, basic=basic)
         view.message = await interaction.followup.send(

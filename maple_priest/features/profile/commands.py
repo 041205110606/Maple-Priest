@@ -8,6 +8,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from ...core.style import EMBED_COLOR
 from . import schedule, state
 
 ALLOWED_CONTENT_TYPES = {"image/png", "image/jpeg", "image/gif", "image/webp"}
@@ -62,7 +63,7 @@ class ProfileCommands(commands.Cog):
             await interaction.followup.send(message, ephemeral=True)
             return False
 
-        embed = discord.Embed(description=done_message, color=discord.Color.green())
+        embed = discord.Embed(description=done_message, color=EMBED_COLOR)
         embed.set_thumbnail(url=self.bot.user.display_avatar.url)
         await interaction.followup.send(embed=embed, ephemeral=True)
         return True

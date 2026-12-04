@@ -5,6 +5,7 @@
 
 import discord
 
+from ....core.style import EMBED_COLOR
 from .form import RegisterModal
 
 REGISTER_BUTTON_ID = "maple_priest:character_register"
@@ -18,7 +19,7 @@ def build_guide_embed() -> discord.Embed:
             "아래 **캐릭터 등록** 버튼을 눌러 캐릭터명과 Nexon Open API Key를 입력하세요.\n"
             "등록이 끝나면 본인만 볼 수 있는 캐릭터 전용 카테고리와 채널이 만들어집니다."
         ),
-        color=discord.Color.blurple(),
+        color=EMBED_COLOR,
     )
     embed.add_field(
         name="Open API Key 발급",

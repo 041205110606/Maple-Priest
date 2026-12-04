@@ -52,10 +52,14 @@ maple_priest/                # 봇 소스 코드
 │   ├── config.py            #   환경 변수 읽기
 │   ├── checks.py            #   명령어 권한 검사 (관리자 여부)
 │   ├── paths.py             #   공통 경로 (assets/, data/)
+│   ├── style.py             #   임베드 색 (주황버섯 갓 색)
 │   └── tree.py              #   모든 명령어에 관리자 검사 적용
 ├── nexon/                   # Nexon Open API 호출
-│   ├── client.py            #   API 클라이언트, 오류 안내 문구
-│   └── models.py            #   응답 모델 (캐릭터 기본 정보)
+│   ├── client.py            #   API 클라이언트: get(엔드포인트, Key, **인자) → 응답 모델
+│   ├── endpoints.py         #   메이플스토리 엔드포인트 56개 (자동 생성)
+│   ├── schemas/             #   응답 모델 (자동 생성, 분류별) + _base.py 파싱 규칙
+│   ├── spec.py              #   엔드포인트/파라미터 정의 형식, 인자 검사
+│   └── errors.py            #   오류 코드표, 사용자 안내 문구
 ├── storage/                 # 데이터 저장 (SQLite)
 │   ├── database.py          #   DB 연결, 테이블 정의
 │   └── characters.py        #   등록 캐릭터 저장/조회
@@ -77,10 +81,32 @@ maple_priest/                # 봇 소스 코드
             └── embeds.py    #       캐릭터 정보 임베드
 assets/                      # 정적 리소스
 └── avatars/                 #   프로필 사진 이미지
+docs/nexon-openapi/maplestory/  # 넥슨 API 문서 (자동 생성) + specs/ 원본 YAML
+tools/nexon_spec/            # 스펙 내려받기 + 문서/코드 생성기 (개발용)
+tests/                       # 테스트 (python -m pytest)
 data/                        # 실행 중 생기는 데이터 (Git에 올리지 않음)
 ```
 
 새 기능은 `maple_priest/features/<기능명>/`에 만들고 `core/bot.py`의 `EXTENSIONS`에 추가합니다.
+
+## Nexon Open API
+
+메이플스토리 API 전체(엔드포인트 56개)의 요청 방법과 응답 구조가 [`docs/nexon-openapi/maplestory/`](docs/nexon-openapi/maplestory/README.md)에 정리되어 있습니다. 코드에서는 엔드포인트 상수로 부르고, 응답은 타입이 있는 객체로 받습니다.
+
+```python
+from maple_priest.nexon import endpoints
+
+basic = await bot.nexon.get(endpoints.CHARACTER_BASIC, api_key, ocid=ocid)
+basic.character_level  # 275
+```
+
+넥슨이 API를 바꾸면 아래 명령으로 스펙을 다시 받고 문서와 코드를 다시 만듭니다. `endpoints.py`, `schemas/` 아래 생성 파일, `docs/nexon-openapi/` 는 직접 고치지 않습니다.
+
+```bash
+pip install -r requirements-dev.txt
+python -m tools.nexon_spec
+python -m pytest
+```
 
 ## 실행 방법
 

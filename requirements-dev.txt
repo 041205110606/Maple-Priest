@@ -1,0 +1,3 @@
+-r requirements.txt
+PyYAML>=6.0   # tools/nexon_spec (스펙 읽기), 테스트
+pytest>=8.0   # 테스트 실행: python -m pytest
