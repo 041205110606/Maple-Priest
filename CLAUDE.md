@@ -17,6 +17,7 @@
 - 모든 임베드 색은 `core/style.py` 의 `EMBED_COLOR` (주황버섯 갓 색 `#F28A1E`).
 - Nexon Open API Key는 봇 설정이 아니라 **사용자에게 입력받아** 쓴다 (캐릭터 등록 시 입력, `storage` 에 저장).
 - 캐릭터 하나는 서버에서 한 사람만 등록할 수 있다.
+- 캐릭터 카테고리 이름은 `서버이름(display_name)-캐릭터명`, 첫 채널은 `캐릭터-정보`. 규칙은 `features/character_register/naming.py` 한 곳에서 정하고, 봇 시작 시 + 1시간마다 기존 것에도 소급 적용한다(`sync.py`). 이름 규칙을 바꾸면 소급 적용도 자동으로 따라간다.
 
 ## Nexon Open API
 - 문서: `docs/nexon-openapi/maplestory/README.md` (분류별 `<분류>.md` 에 파라미터·요청 예시·응답 필드 트리). 원본 YAML: `docs/nexon-openapi/maplestory/specs/`.

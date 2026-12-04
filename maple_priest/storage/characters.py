@@ -29,6 +29,10 @@ class CharacterRepository:
         ).fetchone()
         return Character(**row) if row else None
 
+    def list_by_guild(self, guild_id: int) -> list[Character]:
+        rows = self.conn.execute("SELECT * FROM characters WHERE guild_id = ? ORDER BY id", (guild_id,)).fetchall()
+        return [Character(**row) for row in rows]
+
     def add(
         self,
         *,
