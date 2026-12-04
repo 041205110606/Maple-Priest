@@ -1,2 +1,3 @@
 discord.py>=2.7,<3
 python-dotenv>=1.0
+tzdata  # Windows 등 시간대 정보가 없는 환경용
